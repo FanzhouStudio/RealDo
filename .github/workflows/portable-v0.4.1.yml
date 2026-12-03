@@ -58,6 +58,7 @@ jobs:
           if ((Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash -ne $expected) { throw "ZIP checksum mismatch" }
           tar -xf $zip
           if ($LASTEXITCODE -ne 0) { throw "ZIP extraction failed" }
+          if (!(Test-Path -LiteralPath "RealDo/Start-Here.zh-CN.txt")) { throw "Portable quick-start guide missing" }
           $root = (Resolve-Path -LiteralPath "RealDo").Path
           $process = Start-Process -WindowStyle Hidden -Wait -PassThru -FilePath (Join-Path $root "RealDo.exe") -ArgumentList "--self-test"
           $result = Join-Path $root "data/self-test.txt"
