@@ -24,7 +24,8 @@ PY
 cp packaging/runtime/{package.json,package-lock.json} "$out/runtime/"
 (cd "$out/runtime" && npm ci --omit=dev --ignore-scripts --os=win32 --cpu=x64 --no-audit --no-fund)
 cp {realdo.svg,transport.js,routing.js,branding.js,index.js,package.json,cordis.patch.yml,client.js} "$out/app/"
-cp packaging/{RealDo.png,agent-paths.example.json,打开方法.txt} "$out/"
+cp packaging/{RealDo.png,agent-paths.example.json} "$out/"
+cp packaging/打开方法.txt "$out/Start-Here.zh-CN.txt"
 cp LICENSE-DSH.txt "$out/licenses/DeepSeek-Harness-MIT.txt"
 (cd portable && GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -buildvcs=false -trimpath -ldflags="-s -w -H=windowsgui" -o "$out/RealDo.exe" .)
 python3 - "$out" "$root/dist/RealDo-0.4.1-Windows-x64-Portable.zip" <<'PY'
@@ -33,7 +34,7 @@ out, target = map(pathlib.Path, sys.argv[1:])
 def digest(path):
     with path.open("rb") as file:
         return hashlib.file_digest(file, "sha256").hexdigest()
-(out / "程序校验.sha256").write_text(digest(out / "RealDo.exe") + "  RealDo.exe\n", encoding="utf-8")
+(out / "RealDo.exe.sha256").write_text(digest(out / "RealDo.exe") + "  RealDo.exe\n", encoding="utf-8")
 with zipfile.ZipFile(target, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as archive:
     for file in sorted(out.rglob("*")):
         if file.is_file() and not file.is_symlink():
