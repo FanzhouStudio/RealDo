@@ -1,0 +1,10 @@
+{
+  "name": "@relay-lab/dsh-dual-agent",
+  "version": "0.4.0",
+  "private": true,
+  "type": "module",
+  "main": "./index.js",
+  "exports": { ".": "./index.js", "./client": "./client.js" },
+  "dsh": { "client": { "platform": "web" }, "bundle": { "patch": "./cordis.patch.yml" } },
+  "scripts": { "test": "node --test tests/*.test.js" }
+}

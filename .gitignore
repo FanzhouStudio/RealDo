@@ -1,0 +1,9 @@
+/dist/
+/data/
+/agents/
+/agent-paths.json
+/node_modules/
+.env
+*.log
+*.zip
+*.exe

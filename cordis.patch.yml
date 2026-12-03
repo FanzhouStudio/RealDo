@@ -1,0 +1,10 @@
+- insert:
+    - id: relay-dual-agent
+      name: '@relay-lab/dsh-dual-agent'
+# This dedicated local profile uses external Agents, not DeepSeek inference.
+- id: ui-settings-models
+  config:
+    credentialOnboarding: false
+# RealDo supplies its own logo and name slots.
+- id: ui-brand-official
+  disabled: true

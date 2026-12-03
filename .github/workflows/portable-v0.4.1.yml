@@ -1,0 +1,94 @@
+name: RealDo v0.4.1 Windows portable
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/portable-v0.4.1.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: realdo-portable-v0-4-1
+  cancel-in-progress: false
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.26.11'
+          cache: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.22.3'
+      - run: npm test
+      - run: go test ./...
+        working-directory: portable
+      - run: bash packaging/build-windows.sh
+      - run: sha256sum -c RealDo-0.4.1-Windows-x64-Portable.zip.sha256
+        working-directory: dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: realdo-win-x64
+          path: dist/RealDo-0.4.1-Windows-x64-Portable.zip*
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
+  smoke:
+    needs: build
+    runs-on: windows-2025
+    timeout-minutes: 15
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: realdo-win-x64
+      - name: Boot the packaged EXE without a browser or agent account
+        shell: pwsh
+        run: |
+          $zip = "RealDo-0.4.1-Windows-x64-Portable.zip"
+          $expected = ((Get-Content -LiteralPath "$zip.sha256") -split "\s+")[0]
+          if ((Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash -ne $expected) { throw "ZIP checksum mismatch" }
+          tar -xf $zip
+          if ($LASTEXITCODE -ne 0) { throw "ZIP extraction failed" }
+          $root = (Resolve-Path -LiteralPath "RealDo").Path
+          $process = Start-Process -WindowStyle Hidden -Wait -PassThru -FilePath (Join-Path $root "RealDo.exe") -ArgumentList "--self-test"
+          $result = Join-Path $root "data/self-test.txt"
+          if ($process.ExitCode -ne 0 -or !(Test-Path -LiteralPath $result)) {
+            $log = Join-Path $root "data/realdo.log"
+            if (Test-Path -LiteralPath $log) { Get-Content -LiteralPath $log -Tail 25 }
+            throw "RealDo local startup failed"
+          }
+          Get-Content -LiteralPath $result
+  release:
+    needs: smoke
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: realdo-win-x64
+          path: dist
+      - name: Publish the first portable preview
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          # Never replace an independently created release.
+          if gh release view v0.4.1 >/dev/null 2>&1; then
+            echo "v0.4.1 already exists; no change made."
+            exit 0
+          fi
+          gh release create v0.4.1 \
+            dist/RealDo-0.4.1-Windows-x64-Portable.zip \
+            dist/RealDo-0.4.1-Windows-x64-Portable.zip.sha256 \
+            --target "$GITHUB_SHA" --title "RealDo v0.4.1 · Windows x64 便携预览版" \
+            --notes-file packaging/v0.4.1-release-notes.md --prerelease

@@ -1,0 +1,21 @@
+RealDo · Windows 免安装测试版（x64）
+
+1. 右键 ZIP → 全部解压。请保留 RealDo.exe、app 和 runtime 在同一个解压出来的文件夹。
+2. 双击 RealDo.exe。它会打开 RealDo 窗口（优先使用已安装的 Edge 或 Chrome），
+   不需要 PowerShell，不用安装 Node.js 或 DSH。关闭 RealDo 窗口即可结束服务。
+3. 首次可选程序目录里的 data/scratch 做测试。外部 Agent 的默认检查目录就是它，
+   不会自动检查聊天里选中的其他工作区，也不写回你的文件。
+4. 出错时会弹窗，详情在 data/realdo.log 或 exe 旁的 RealDo-error.txt。
+   关闭程序前日志也可以用记事本查看。RealDo 仅在本机回环地址运行。
+
+如何接入 Codex / Antigravity
+- 这两个官方 CLI 和订阅登录不在包里。已在 PATH 的 CLI 可以直接选；
+  或把 agent-paths.example.json 复制为 agent-paths.json，再填官方 CLI 可执行文件的完整路径。
+- Windows 中可用正斜杠写路径，例如 C:/Users/Admin/bin/codex.exe。
+  workspace 可指向已创建的测试目录；留空即使用 data/scratch。
+- 用 CLI 自己的官方登录流程登录。RealDo 不需要你的 API Key，也不接管密码。
+- Codex 可能在第三方掉线时显示暂无额度；Antigravity 环没有官方可读数据时显示虚线。
+
+此开发包中的 RealDo.exe 暂未提供发布代码签名。若 Windows 安全策略拦截，
+保留错误提示，不要修改系统安全设置。仅在你信任此来源时测试。
+源码授权与第三方许可见 licenses 和 runtime 内各模块的许可证文件。
